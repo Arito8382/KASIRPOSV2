@@ -1,0 +1,25 @@
+# Root monorepo ignores
+.DS_Store
+Thumbs.db
+*.log
+
+# Frontend
+Kasirpos-Frontend/node_modules/
+Kasirpos-Frontend/dist/
+
+# Backend
+Kasirpos-Backend/.env
+Kasirpos-Backend/.venv/
+Kasirpos-Backend/vendor/
+Kasirpos-Backend/writable/backups/*
+Kasirpos-Backend/writable/debugbar/*
+Kasirpos-Backend/writable/logs/*
+Kasirpos-Backend/writable/session/*
+Kasirpos-Backend/writable/uploads/*
+
+# Preserve required placeholder files
+!Kasirpos-Backend/writable/cache/index.html
+!Kasirpos-Backend/writable/debugbar/index.html
+!Kasirpos-Backend/writable/logs/index.html
+!Kasirpos-Backend/writable/session/index.html
+!Kasirpos-Backend/writable/uploads/index.html
