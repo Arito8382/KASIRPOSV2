@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Printer, Save, Smartphone, Settings, Receipt, CheckCircle2, AlertCircle, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { fetchAppSettings, getPrinterSettings, getReceiptHeaderMarkup, readAppSettings, savePrinterPreferences } from '../lib/appSettings';
+import { fetchAppSettings, formatReceiptDateTime, getPrinterSettings, getReceiptHeaderMarkup, getReceiptMetaMarkup, readAppSettings, savePrinterPreferences } from '../lib/appSettings';
 
 export default function PrinterSettings() {
   // State Pengaturan Printer (Default)
@@ -10,6 +10,8 @@ export default function PrinterSettings() {
     showLogo: true,
   });
   const [storeProfile, setStoreProfile] = useState(readAppSettings());
+  const userStr = localStorage.getItem('ambajoss_user');
+  const user = userStr ? JSON.parse(userStr) : { name: '-' };
 
   const [isSaved, setIsSaved] = useState(false);
 
@@ -47,6 +49,7 @@ export default function PrinterSettings() {
     const fontSize = settings.paperSize === '58mm' ? '12px' : '14px';
     const printerProfile = getPrinterSettings();
     const storeName = printerProfile.storeName;
+    const storeLogo = printerProfile.storeLogo;
     const storeAddress = printerProfile.storeAddress;
     const storePhone = printerProfile.storePhone;
     const footerText = printerProfile.footerText;
@@ -69,7 +72,8 @@ export default function PrinterSettings() {
             .text-center { text-align: center; }
             .font-bold { font-weight: bold; }
             .border-b { border-bottom: 1px dashed #000; margin: 5px 0; padding-bottom: 5px; }
-            .flex-between { display: flex; justify-content: space-between; }
+            .flex-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+            .flex-between span:last-child { text-align: right; }
             .mt-2 { margin-top: 10px; }
             .mb-2 { margin-bottom: 10px; }
           </style>
@@ -77,12 +81,15 @@ export default function PrinterSettings() {
         <body>
           ${getReceiptHeaderMarkup({
             showLogo: settings.showLogo,
+            storeLogo,
             storeName,
             storeAddress,
             storePhone,
           })}
-          
-          <div class="border-b"></div>
+          ${getReceiptMetaMarkup({
+            dateText: formatReceiptDateTime(new Date()),
+            cashierName: user.name || '-',
+          })}
           <div class="text-center font-bold">TEST PRINT / PREVIEW</div>
           <div class="border-b"></div>
           
@@ -103,8 +110,7 @@ export default function PrinterSettings() {
           <div class="border-b mb-2"></div>
           
           <div class="text-center mt-2">
-            <div>${footerText}</div>
-            <div style="font-size: 10px; margin-top: 5px;">Kasir: Admin | Waktu: ${new Date().toLocaleTimeString()}</div>
+            <div style="white-space: pre-line;">${footerText}</div>
           </div>
           
           <script>
@@ -189,7 +195,7 @@ export default function PrinterSettings() {
 
               <div className="flex items-center gap-3 mb-2">
                 <input type="checkbox" id="showLogo" name="showLogo" checked={settings.showLogo} onChange={handleChange} className="w-5 h-5 text-indigo-600 rounded focus:ring-indigo-500 border-slate-300" />
-                <label htmlFor="showLogo" className="text-sm font-bold text-slate-700 cursor-pointer">Tampilkan nama toko di header struk</label>
+                <label htmlFor="showLogo" className="text-sm font-bold text-slate-700 cursor-pointer">Tampilkan logo / nama toko di header struk</label>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -246,12 +252,25 @@ export default function PrinterSettings() {
               
               {/* Header Struk */}
               <div className="text-center mb-3">
+                {settings.showLogo && storeProfile.shop_logo && (
+                  <img
+                    src={storeProfile.shop_logo}
+                    alt={storeProfile.shop_name || 'Logo toko'}
+                    className="mx-auto mb-2 max-h-[42px] max-w-[88px] object-contain"
+                  />
+                )}
                 {settings.showLogo && <h2 className="m-0 mb-1 text-lg font-bold leading-none tracking-tighter">{storeProfile.shop_name || 'AmbaJoss'}</h2>}
                 <div className="whitespace-pre-wrap">{storeProfile.shop_address}</div>
-                {storeProfile.shop_phone && <div className="mt-1 text-[10px]">{storeProfile.shop_phone}</div>}
+                {storeProfile.shop_phone && <div className="mt-1 text-[10px]">Telp: {storeProfile.shop_phone}</div>}
               </div>
               
               <div className="border-b border-dashed border-black my-2"></div>
+              <div className="mb-2 text-[9px] leading-relaxed">
+                <div>Date: {formatReceiptDateTime(new Date())}</div>
+                <div>Cashier: {user.name || '-'}</div>
+              </div>
+              <div className="border-b border-dashed border-black my-2"></div>
+              <div className="text-center font-bold mb-2">TEST PRINT / PREVIEW</div>
               
               <div className="flex justify-between mb-1">
                 <span>Es Teh Manis</span>
@@ -274,7 +293,6 @@ export default function PrinterSettings() {
               {/* Footer Struk */}
               <div className="text-center mt-3">
                 <div className="mb-2 whitespace-pre-wrap">{storeProfile.receipt_footer || 'Terima kasih!'}</div>
-                <div className="text-[9px] opacity-70">Kasir: Admin | 20 Feb 2026 14:30</div>
               </div>
 
             </div>

@@ -248,7 +248,7 @@ export default function PaymentSystem() {
                           <span>Upload Logo</span>
                           <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
                         </label>
-                        <p className="mt-2 text-xs font-medium text-slate-500">Logo otomatis dirapikan ukurannya saat diunggah dan akan dipakai untuk branding aplikasi, bukan untuk dicetak di struk.</p>
+                        <p className="mt-2 text-xs font-medium text-slate-500">Logo otomatis dirapikan ukurannya saat diunggah dan akan dipakai untuk branding aplikasi serta dicetak kecil di header struk.</p>
                         {formData.shop_logo && (
                           <button
                             type="button"

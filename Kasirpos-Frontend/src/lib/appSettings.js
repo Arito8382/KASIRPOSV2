@@ -94,19 +94,64 @@ export function syncPrinterIdentityWithAppSettings(settings) {
   return merged;
 }
 
+export function formatReceiptDateTime(dateValue = new Date()) {
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) {
+    return '-';
+  }
+
+  const datePart = date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  const timePart = date.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return `${datePart} ${timePart}`;
+}
+
 export function getReceiptHeaderMarkup({
   showLogo,
+  storeLogo,
   storeName,
   storeAddress,
   storePhone,
 }) {
-  const identityMarkup = showLogo ? `<h2 style="margin:0;">${storeName}</h2>` : '';
+  const logoMarkup = showLogo && storeLogo
+    ? `<div style="margin-bottom:6px;"><img src="${storeLogo}" alt="${storeName || 'Logo toko'}" style="display:block; margin:0 auto; max-width:88px; max-height:42px; object-fit:contain;" /></div>`
+    : '';
+  const nameMarkup = showLogo && storeName
+    ? `<h2 style="margin:0; font-size:18px; line-height:1.2;">${storeName}</h2>`
+    : '';
+  const addressMarkup = storeAddress
+    ? `<div style="font-size:12px; margin-top:${showLogo && (storeLogo || storeName) ? '4px' : '0'}; white-space:pre-wrap;">${storeAddress}</div>`
+    : '';
+  const phoneMarkup = storePhone ? `<div style="font-size:11px; margin-top:2px;">Telp: ${storePhone}</div>` : '';
 
   return `
     <div class="text-center mb-2">
-      ${identityMarkup}
-      <div style="font-size:12px; margin-top:3px">${storeAddress || ''}</div>
-      ${storePhone ? `<div style="font-size:11px">Telp: ${storePhone}</div>` : ''}
+      ${logoMarkup}
+      ${nameMarkup}
+      ${addressMarkup}
+      ${phoneMarkup}
     </div>
+  `;
+}
+
+export function getReceiptMetaMarkup({
+  dateText,
+  cashierName,
+}) {
+  return `
+    <div class="border-b"></div>
+    <div style="font-size:10px; margin:4px 0; line-height:1.5; text-align:left;">
+      <div>Date: ${dateText || '-'}</div>
+      <div>Cashier: ${cashierName || '-'}</div>
+    </div>
+    <div class="border-b"></div>
   `;
 }

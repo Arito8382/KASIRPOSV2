@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Printer, Search, Loader2, ReceiptText, History, Info, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { fetchAppSettings, getPrinterSettings, getReceiptHeaderMarkup, readAppSettings } from '../lib/appSettings';
+import { fetchAppSettings, formatReceiptDateTime, getPrinterSettings, getReceiptHeaderMarkup, getReceiptMetaMarkup, readAppSettings } from '../lib/appSettings';
 
 export default function PrintHistory() {
   const [historyData, setHistoryData] = useState([]);
@@ -11,10 +11,7 @@ export default function PrintHistory() {
 
   const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka || 0);
 
-  const formatDateTime = (dateString) => {
-    const options = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-    return new Date(dateString).toLocaleDateString('id-ID', options);
-  };
+  const formatDateTime = (dateString) => formatReceiptDateTime(dateString);
 
   const fetchHistory = useCallback(() => {
     setIsLoading(true);
@@ -49,6 +46,8 @@ export default function PrintHistory() {
     
     const paperWidth = settings.paperSize === '58mm' ? '58mm' : '80mm';
     const fontSize = settings.paperSize === '58mm' ? '12px' : '14px';
+    const receiptDate = formatReceiptDateTime(data.created_at || new Date());
+    const cashierName = data.cashier_name || data.user_name || '-';
 
     let itemsHtml = '';
     if (data.cart && data.cart.length > 0) {
@@ -85,7 +84,8 @@ export default function PrintHistory() {
             .text-center { text-align: center; }
             .font-bold { font-weight: bold; }
             .border-b { border-bottom: 1px dashed #000; margin: 5px 0; padding-bottom: 5px; }
-            .flex-between { display: flex; justify-content: space-between; }
+            .flex-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+            .flex-between span:last-child { text-align: right; }
             .mt-2 { margin-top: 10px; }
             .mb-2 { margin-bottom: 10px; }
             @media print {
@@ -104,11 +104,15 @@ export default function PrintHistory() {
           <div id="receipt-area">
             ${getReceiptHeaderMarkup({
               showLogo: settings.showLogo,
+              storeLogo: settings.storeLogo,
               storeName: settings.storeName,
               storeAddress: settings.storeAddress,
               storePhone: settings.storePhone,
             })}
-            <div class="border-b"></div>
+            ${getReceiptMetaMarkup({
+              dateText: receiptDate,
+              cashierName,
+            })}
             <div class="text-center font-bold">Nota: ${data.receipt_no}</div>
             <div class="text-center mb-2" style="font-size:11px; font-weight:bold;">*** COPY (RE-PRINT) ***</div>
             <div class="border-b"></div>
@@ -125,8 +129,7 @@ export default function PrintHistory() {
             <div class="border-b mb-2 mt-2"></div>
             
             <div class="text-center mt-2">
-              <div>${settings.footerText}</div>
-              <div style="font-size: 10px; margin-top: 5px;">Kasir: ${data.cashier_name || 'Admin'} | ${new Date().toLocaleString('id-ID')}</div>
+              <div style="white-space: pre-line;">${settings.footerText}</div>
             </div>
           </div>
         </body>

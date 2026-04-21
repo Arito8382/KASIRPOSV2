@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { ShoppingCart, Search, Plus, Minus, Trash2, CreditCard, Receipt, Loader2, CheckCircle2, AlertCircle, PackageOpen, Ticket, QrCode, Landmark, Banknote, X, Lock, Wallet } from 'lucide-react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { getReceiptHeaderMarkup } from '../lib/appSettings';
+import { formatReceiptDateTime, getReceiptHeaderMarkup, getReceiptMetaMarkup } from '../lib/appSettings';
 
 export default function Transactions() {
   const [products, setProducts] = useState([]);
@@ -271,9 +271,12 @@ export default function Transactions() {
     const fontSize = localPrintSet.paperSize === '58mm' ? '12px' : '14px';
 
     const storeName = settings.shop_name || 'TOKO AMBAJOSS';
+    const storeLogo = settings.shop_logo || '';
     const storeAddress = settings.shop_address || '';
     const storePhone = settings.shop_phone || '';
     const footerText = settings.receipt_footer || 'Terima kasih!';
+    const receiptDate = formatReceiptDateTime(data.created_at || new Date());
+    const cashierName = data.cashier_name || user.name || '-';
 
     let itemsHtml = '';
     data.cart.forEach(item => { itemsHtml += `<div class="flex-between"><span>${item.product_name} x${item.qty}</span><span>${formatRupiah(item.price * item.qty)}</span></div>`; });
@@ -286,18 +289,24 @@ export default function Transactions() {
         .btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin: 0 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .btn-print { background: #4f46e5; color: white; } .btn-close { background: #ef4444; color: white; }
         #receipt-area { background: #fff; color: #000; width: 100%; max-width: 380px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); font-size: 15px; box-sizing: border-box; }
-        .text-center { text-align: center; } .font-bold { font-weight: bold; } .border-b { border-bottom: 1px dashed #000; margin: 5px 0; padding-bottom: 5px; } .flex-between { display: flex; justify-content: space-between; } .mt-2 { margin-top: 10px; } .mb-2 { margin-bottom: 10px; }
+        .text-center { text-align: center; } .font-bold { font-weight: bold; } .border-b { border-bottom: 1px dashed #000; margin: 5px 0; padding-bottom: 5px; } .flex-between { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .flex-between span:last-child { text-align: right; } .mt-2 { margin-top: 10px; } .mb-2 { margin-bottom: 10px; }
         @media print { @page { margin: 0; size: ${paperWidth} auto; } body { background: #fff; padding: 0; margin: 0; display: block; } .action-bar { display: none !important; } #receipt-area { box-shadow: none; width: ${paperWidth}; max-width: ${paperWidth}; padding: 5px; margin: 0; font-size: ${fontSize}; } }
       </style></head><body>
         <div class="no-print action-bar"><button class="btn btn-print" onclick="window.print()">🖨️ Cetak Struk</button><button class="btn btn-close" onclick="window.close()">❌ Tutup</button></div>
         <div id="receipt-area">
           ${getReceiptHeaderMarkup({
             showLogo: localPrintSet.showLogo,
+            storeLogo,
             storeName,
             storeAddress,
             storePhone,
           })}
-          <div class="border-b"></div><div class="text-center font-bold text-[12px]">Nota: ${data.receipt_no}</div><div class="border-b"></div>
+          ${getReceiptMetaMarkup({
+            dateText: receiptDate,
+            cashierName,
+          })}
+          <div class="text-center font-bold text-[12px]">Nota: ${data.receipt_no}</div>
+          <div class="border-b"></div>
           ${itemsHtml}
           <div class="border-b mt-2"></div>
           <div class="flex-between"><span>Subtotal</span><span>${formatRupiah(data.subtotal)}</span></div>
@@ -311,7 +320,7 @@ export default function Transactions() {
             <div class="flex-between"><span>Kembali</span><span>${formatRupiah(data.change_amount)}</span></div>
           ` : `<div class="flex-between font-bold text-[12px] mt-1"><span>STATUS</span><span>LUNAS</span></div>`}
           <div class="border-b mb-2 mt-2"></div>
-          <div class="text-center mt-2"><div>${footerText}</div><div style="font-size: 10px; margin-top: 5px;">Kasir: ${data.cashier_name} | ${new Date().toLocaleString('id-ID')}</div></div>
+          <div class="text-center mt-2"><div style="white-space: pre-line;">${footerText}</div></div>
         </div>
       </body></html>
     `;
